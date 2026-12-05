@@ -79,12 +79,14 @@ module OmniAuth
         values.join(' ').strip
       end
 
+      # The session can be serialized as JSON, which turns symbol keys into strings.
+      # Writing string keys keeps a restarted sign-in from adding symbol duplicates.
       def state
         @state ||= begin
           state_value = SecureRandom.urlsafe_base64(48)
           state_digest = OpenSSL::Digest::SHA256.base64digest(state_value)
           session[:oidc] ||= {}
-          session[:oidc][:state_digest] = state_digest
+          session[:oidc]['state_digest'] = state_digest
           state_value
         end
       end
@@ -94,7 +96,7 @@ module OmniAuth
           state_value = SecureRandom.urlsafe_base64(24)
           state_digest = OpenSSL::Digest::SHA256.base64digest(state_value)
           session[:oidc] ||= {}
-          session[:oidc][:nonce_digest] = state_digest
+          session[:oidc]['nonce_digest'] = state_digest
           state_value
         end
       end
