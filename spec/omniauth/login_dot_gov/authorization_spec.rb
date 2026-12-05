@@ -27,11 +27,26 @@ describe OmniAuth::LoginDotGov::Authorization do
       expect(scope).to include('email')
       expect(params['nonce']&.length).to eq(32)
       nonce_digest = OpenSSL::Digest::SHA256.base64digest(params['nonce'])
-      expect(nonce_digest).to eq(session[:oidc][:nonce_digest])
+      expect(nonce_digest).to eq(session[:oidc]['nonce_digest'])
 
       expect(params['state']).to_not be_blank
       state_digest = OpenSSL::Digest::SHA256.base64digest(params['state'])
-      expect(state_digest).to eq(session[:oidc][:state_digest])
+      expect(state_digest).to eq(session[:oidc]['state_digest'])
+    end
+
+    context 'when an earlier sign-in attempt left a JSON-serialized session' do
+      let(:session) do
+        { oidc: JSON.parse(JSON.generate('state_digest' => 'old-state', 'nonce_digest' => 'old-nonce')) }
+      end
+
+      it 'replaces the old digests without adding duplicate keys' do
+        params = Rack::Utils.parse_query(URI.parse(subject.redirect_url).query)
+
+        expect(session[:oidc].keys).to contain_exactly('state_digest', 'nonce_digest')
+        expect(session[:oidc]['state_digest']).to eq(OpenSSL::Digest::SHA256.base64digest(params['state']))
+        expect(session[:oidc]['nonce_digest']).to eq(OpenSSL::Digest::SHA256.base64digest(params['nonce']))
+        expect { JSON.generate(session) }.not_to raise_error
+      end
     end
 
     context 'Client configured with AAL 2-phishing-resistant' do
