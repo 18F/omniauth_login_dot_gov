@@ -70,7 +70,7 @@ Now that your app is configured with login.gov's sandbox as a Service Provider, 
       idp_base_url: 'https://idp.int.identitysandbox.gov/', # login.gov sandbox environment IdP
       ial: 1,
       private_key: OpenSSL::PKey::RSA.new(Rails.application.credentials.login_pem),
-      redirect_uri: 'http://localhost:3000/auth/logindotgov/callback',
+      redirect_uri: 'http://localhost:3000/auth/login_dot_gov/callback',
     }
   end
   ```
